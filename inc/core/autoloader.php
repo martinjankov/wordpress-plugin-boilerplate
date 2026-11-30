@@ -13,11 +13,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Autoloader
  *
- * @param   string $class The class to be loaded.
+ * @param   string $class_to_load The class to be loaded.
  *
  * @return  boolean
  */
-function wpb_plugin_autoloader( $class ) {
+function wpb_plugin_autoloader( $class_to_load ) {
 	$type = 'class';
 
 	$config = array(
@@ -32,7 +32,7 @@ function wpb_plugin_autoloader( $class ) {
 		),
 	);
 
-	$file_parts       = explode( '\\', $class );
+	$file_parts       = explode( '\\', $class_to_load );
 	$count_file_parts = count( $file_parts );
 	$class_name       = $file_parts[ $count_file_parts - 1 ];
 	unset( $file_parts[ $count_file_parts - 1 ] );
@@ -47,20 +47,18 @@ function wpb_plugin_autoloader( $class ) {
 	$root_dir = '/' !== $config['root'] ? $config['root'] : '';
 	$dir      = $root_dir . $namespace_map[ $namespace ];
 
-	if ( strpos( $dir, '/trait' ) ) {
+	if ( false !== strpos( $dir, '/trait' ) ) {
 		$type = 'trait';
 	}
 
-	$class = '/' . $type . '-' . str_replace( '_', '-', strtolower( $class_name ) ) . '.php';
+	$file = '/' . $type . '-' . str_replace( '_', '-', strtolower( $class_name ) ) . '.php';
 
-	$filename = WPB_PLUGIN_DIR . $dir . $class;
+	$filename = WPB_PLUGIN_DIR . $dir . $file;
 
 	if ( file_exists( $filename ) ) {
 		require_once $filename;
 
-		if ( class_exists( $class ) ) {
-			return true;
-		}
+		return class_exists( $class_to_load, false ) || trait_exists( $class_to_load, false );
 	}
 
 	return false;

@@ -1,6 +1,6 @@
 <?php
 /**
- * API Hanler example class
+ * API Handler example class
  *
  * @package WordPressPluginBoilerplate
  */
@@ -16,7 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Api handler
  */
 class API_Handler {
-	use \MartinCV\Traits\Singleton, \MartinCV\Traits\Routes;
+	use \MartinCV\Traits\Singleton;
+	use \MartinCV\Traits\Routes;
 
 	/**
 	 * Initialize class
@@ -44,9 +45,19 @@ class API_Handler {
 	/**
 	 * Some endpoint data
 	 *
+	 * Access is restricted by Routes::permission_check(). Override that method
+	 * in this class if the endpoint needs a different rule.
+	 *
 	 * @param   \WP_REST_Request $request The request received from the API call.
+	 *
+	 * @return  \WP_REST_Response
 	 */
-	public function execute_endpoint( \WP_REST_Request $request ) {
-		wp_send_json_success( 'Success' );
+	public function execute_endpoint( \WP_REST_Request $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Example endpoint.
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'data'    => 'Success',
+			)
+		);
 	}
 }

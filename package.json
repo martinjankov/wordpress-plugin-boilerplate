@@ -1,6 +1,7 @@
 {
-  "name": "martincv/wordpress-boilerplate-plugin",
-  "version": "1.0.4",
+  "name": "wordpress-plugin-boilerplate",
+  "version": "1.0.6",
+  "private": true,
   "description": "WordPress Boilerplate Plugin",
   "author": "MartinCV",
   "license": "GPL-3.0-or-later",
@@ -10,7 +11,7 @@
   ],
   "homepage": "https://www.ppp.com",
   "devDependencies": {
-    "node-sass": "^8.0"
+    "sass": "^1.108.2"
   },
   "rtlcssConfig": {
     "options": {
@@ -26,7 +27,7 @@
     "map": false
   },
   "scripts": {
-    "watch": "node-sass assets/sass/ -o ./assets/css/ --source-map true --output-style expanded --indent-type tab --indent-width 1 -w",
-    "compile:css": "node-sass assets/sass/ -o ./assets/css/"
+    "watch": "sass assets/sass:assets/css --style=expanded --watch",
+    "compile:css": "sass assets/sass:assets/css --style=expanded"
   }
 }

@@ -68,7 +68,7 @@ class Dashboard {
 		add_menu_page(
 			__( 'Boilerplate Plugin', 'wpb' ),
 			__( 'Boilerplate Plugin Settings', 'wpb' ),
-			'administrator',
+			'manage_options',
 			'wpb-settings',
 			array( $this, 'settings' ),
 			'dashicons-admin-generic'
@@ -83,7 +83,7 @@ class Dashboard {
 	public function settings() {
 		$dashboard_settings = get_option( '_wpb_dashboard', array() );
 
-		include_once WPB_PLUGIN_DIR . 'views/admin/template-dashboard.php';
+		include WPB_PLUGIN_DIR . 'views/admin/template-dashboard.php';
 	}
 
 	/**
@@ -96,6 +96,8 @@ class Dashboard {
 			'wpb-settings-group',
 			'_wpb_dashboard',
 			array(
+				'type'              => 'array',
+				'default'           => array(),
 				'sanitize_callback' => array( $this, 'sanitize_options' ),
 			)
 		);
@@ -104,32 +106,28 @@ class Dashboard {
 	/**
 	 * Sanitize the fields before saving
 	 *
-	 * @param mixed<string|array> $option The option value to be sanitized.
+	 * @param mixed $option The option value to be sanitized.
 	 *
 	 * @return  array
 	 */
 	public function sanitize_options( $option ) {
-		if ( is_array( $option ) ) {
-			foreach ( $option as $field => $value ) {
-				if ( empty( $value ) ) {
-					unset( $option[ $field ] );
-					continue;
-				}
-
-				if ( is_numeric( $value ) ) {
-					$option[ $field ] = $value;
-				} else {
-					if ( is_array( $value ) ) {
-						$option[ $field ] = $this->sanitize_options( $value );
-					} else {
-						$option[ $field ] = sanitize_text_field( $value );
-					}
-				}
-			}
-
-			return array_filter( $option );
+		if ( ! is_array( $option ) ) {
+			return array();
 		}
 
-		return $option;
+		foreach ( $option as $field => $value ) {
+			if ( empty( $value ) ) {
+				unset( $option[ $field ] );
+				continue;
+			}
+
+			if ( is_array( $value ) ) {
+				$option[ $field ] = $this->sanitize_options( $value );
+			} else {
+				$option[ $field ] = sanitize_text_field( $value );
+			}
+		}
+
+		return array_filter( $option );
 	}
 }

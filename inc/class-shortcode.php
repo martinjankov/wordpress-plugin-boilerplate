@@ -37,7 +37,7 @@ class Shortcode {
 	public function load_assets() {
 		global $post;
 
-		if ( ! isset( $post ) ) {
+		if ( ! $post instanceof \WP_Post ) {
 			return;
 		}
 
@@ -64,7 +64,7 @@ class Shortcode {
 				'wpb',
 				array(
 					'ajax_url' => admin_url( 'admin-ajax.php' ),
-					'wp_nonce' => wp_create_nonce( 'ajax-nonce' ),
+					'wp_nonce' => wp_create_nonce( 'wpb-ajax-nonce' ),
 				)
 			);
 		}
@@ -78,17 +78,18 @@ class Shortcode {
 	 * @return  string
 	 */
 	public function create_shortcode( $attr ) {
-		if ( ! current_user_can( 'administrator' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			return __( 'You don\'t have permission to see this', 'wpb' );
 		}
 
 		$attr = shortcode_atts(
 			array(
-				'title' => esc_attr( 'This is wordpress boilerplate shortcode' ),
+				'title' => __( 'This is wordpress boilerplate shortcode', 'wpb' ),
 			),
-			$attr
+			$attr,
+			'wpb_shortcode'
 		);
 
-		return $attr['title'];
+		return esc_html( $attr['title'] );
 	}
 }

@@ -4,7 +4,11 @@
  * Description: Starter boilerplate for creating WordPress Plugins.
  * Author:      MartinCV
  * Author URI:  https://www.martincv.com
- * Version:     1.0.5
+ * Version:     1.0.6
+ * Requires at least: 5.5
+ * Requires PHP: 7.3
+ * License:     GPL-3.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain: wpb
  * Domain Path: /languages
  *
@@ -59,7 +63,7 @@ final class WordPressPluginBoilerplate {
 	 *
 	 * @var string
 	 */
-	private $version = '1.0.5';
+	private $version = '1.0.6';
 
 	/**
 	 * Instanciate the plugin
@@ -71,6 +75,7 @@ final class WordPressPluginBoilerplate {
 			self::$instance->includes();
 
 			add_action( 'plugins_loaded', array( self::$instance, 'run' ) );
+			add_action( 'init', array( self::$instance, 'load_textdomain' ) );
 		}
 
 		return self::$instance;
@@ -118,8 +123,6 @@ final class WordPressPluginBoilerplate {
 	 * @return  void
 	 */
 	public function run() {
-		$this->load_textdomain();
-
 		// Global objects.
 		\MartinCV\Shortcode::get_instance();
 		\MartinCV\AJAX\AJAX_Handler::get_instance();
@@ -137,8 +140,8 @@ final class WordPressPluginBoilerplate {
 	 *
 	 * @return  void
 	 */
-	private function load_textdomain() {
-		load_plugin_textdomain( 'wpb', false, basename( dirname( __FILE__ ) ) . '/languages' );
+	public function load_textdomain() {
+		load_plugin_textdomain( 'wpb', false, dirname( plugin_basename( WPB_PLUGIN_FILE ) ) . '/languages' );
 	}
 }
 

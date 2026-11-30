@@ -14,6 +14,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 trait Routes {
 	/**
+	 * REST API namespace
+	 *
+	 * @var string
+	 */
+	protected $namespace;
+
+	/**
+	 * Prefix added in front of every endpoint
+	 *
+	 * @var string
+	 */
+	protected $endpoint_prefix;
+
+	/**
 	 * Init routes
 	 *
 	 * @return  void
@@ -22,7 +36,7 @@ trait Routes {
 		if ( method_exists( $this, 'load_routes' ) ) {
 			add_action(
 				'rest_api_init',
-				function() {
+				function () {
 					$routes = $this->load_routes();
 
 					$this->setup_namespace_endpoint_prefix();
@@ -54,11 +68,26 @@ trait Routes {
 				$this->namespace,
 				'/' . $this->endpoint_prefix . $endpoint,
 				array(
-					'methods'  => $http_method,
-					'callback' => array( $this, $method ),
+					'methods'             => $http_method,
+					'callback'            => array( $this, $method ),
+					'permission_callback' => array( $this, 'permission_check' ),
 				)
 			);
 		}
+	}
+
+	/**
+	 * Default permission check for the registered endpoints
+	 *
+	 * Override this method in the class using the trait to change the rule.
+	 * Return true only for endpoints that are meant to be public.
+	 *
+	 * @param \WP_REST_Request $request The request received from the API call.
+	 *
+	 * @return  boolean
+	 */
+	public function permission_check( \WP_REST_Request $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Available to overriding classes.
+		return current_user_can( 'manage_options' );
 	}
 
 	/**
